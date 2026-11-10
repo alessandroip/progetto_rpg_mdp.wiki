@@ -10,6 +10,27 @@ I package previsti per i prossimi passi sono `items` per inventario e
 manufatti, `ui` per l'interfaccia grafica e `persistence` per il
 salvataggio e il caricamento.
 
+## Come `GameSession` conserva gli incontri
+
+`GameSession` usa `List<Encounter>` per rappresentare gli incontri
+nell'ordine in cui vanno affrontati. L'interfaccia `List` mette a
+disposizione le operazioni che servono alla sessione, come `get()` per
+leggere l'incontro corrente e `size()` per individuare l'ultimo.
+
+Nel costruttore, la sessione crea la propria lista con
+`this.encounters = new ArrayList<>(encounters)`. `ArrayList` è la classe
+concreta che realizza `List`. La copia conserva gli stessi oggetti
+`Encounter` nello stesso ordine. Se chi ha passato la lista originale
+aggiunge o rimuove un incontro, la scaletta della sessione resta quella
+ricevuta all'avvio.
+
+Gli import `java.util.List` e `java.util.ArrayList` permettono di usare
+i nomi brevi dei due tipi nel codice. Il campo è dichiarato
+`private final List<Encounter> encounters`. `final` impedisce di
+riassegnare il campo, mentre la lista creata con `ArrayList` rimane
+modificabile. In questa versione `GameSession` la usa per consultare
+la scaletta degli incontri.
+
 ## Perché `GameSession` usa l'enum `Phase`
 
 La sessione si trova in una sola fase alla volta. L'enum definisce
