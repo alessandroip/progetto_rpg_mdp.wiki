@@ -7,6 +7,5 @@ Robin Hood e Little John vanno in giro per la foresta. Ad un certo punto si imba
 - [Funzionalità](Funzionalita)
 - [Architettura](Architettura)
 - [Estendibilità](Estendibilita)
-- [Problemi e Soluzioni](Problemi e Soluzioni)
 
 Per le istruzioni di compilazione e avvio, consultare il [README del progetto](https://github.com/alessandroip/progetto_rpg_mdp#readme).
