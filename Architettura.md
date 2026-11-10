@@ -95,12 +95,8 @@ e il punto onore viene assegnato una sola volta.
 
 ### Evoluzione nei commit
 
-La prima versione di `GameSession` usava `FIGHTING`,
-`DONATION_PENDING` e `RETRY_PENDING` per distinguere lo scontro in
-corso dalla vittoria e dalla sconfitta. Con la donazione e la lista
-degli incontri, `BETWEEN_ENCOUNTERS` ha reso esplicito il momento in cui
-si può avanzare, mentre `COMPLETED` ha rappresentato la fine della
-partita dopo la donazione finale.
+### Evoluzione nei commit
 
 - [Introduzione della classe astratta Entity](https://github.com/alessandroip/progetto_rpg_mdp/commit/718efe7d1ca6a2a303164b952e009c469aaae0e5)
 - [Creazione delle classi Hero ed Enemy](https://github.com/alessandroip/progetto_rpg_mdp/commit/3bb94bae3570d596718bab529789f7b28e1ab8a8)
+- [Introduzione di GameSession](https://github.com/alessandroip/progetto_rpg_mdp/commit/dfd1626f87848f9654b20f506be2ef9db51a2a91) — definisce le cinque fasi della partita e gestisce l'onore, la donazione del bottino e il passaggio tra gli incontri.
