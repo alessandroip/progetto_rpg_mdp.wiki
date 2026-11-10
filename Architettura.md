@@ -10,6 +10,51 @@ I package previsti per i prossimi passi sono `items` per inventario e
 manufatti, `ui` per l'interfaccia grafica e `persistence` per il
 salvataggio e il caricamento.
 
+## Responsabilità di `GameSession`
+
+`GameSession` gestisce lo svolgimento di una partita. Conserva l'eroe
+scelto, la sequenza degli incontri, l'incontro corrente, i punti onore
+e le monete del bottino ancora da donare. Registra anche la fase
+corrente, che determina quali azioni sono disponibili.
+
+### Collaborazione con `Encounter` e `Fight`
+
+`Encounter` descrive le condizioni iniziali di un incontro, come
+le statistiche dell'avversario e il bottino previsto. All'inizio
+dell'incontro, `GameSession` usa quella descrizione per creare un
+nuovo `Enemy` e un nuovo `Fight`. La sessione passa al combattimento
+lo stesso oggetto `Hero` per tutta la partita. Per questo l'eroe
+conserva i punti vita rimasti quando affronta il nemico successivo.
+
+`Fight` esegue le azioni del singolo turno. Applica il colpo dell'eroe
+e, se l'avversario sopravvive, il contrattacco. `GameSession` usa
+l'esito dello scontro per aggiornare la partita. Per esempio, se
+l'ultimo colpo sconfigge il nemico, `Fight` termina lo scontro e
+`GameSession` assegna onore e bottino.
+
+### Operazioni principali
+
+| Metodo | Comportamento |
+| --- | --- |
+| `GameSession(hero, encounters)` | Riceve l'eroe e la sequenza ordinata degli incontri. Controlla che la lista contenga almeno un incontro, ne crea una copia e avvia il primo scontro. |
+| `startCurrentEncounter()` | Metodo privato che legge l'incontro corrente, crea il nemico e il combattimento e imposta la fase su `FIGHTING`. Viene usato sia all'avvio della partita sia quando si passa a un nuovo incontro. |
+| `attack()` | Durante `FIGHTING`, delega un turno a `Fight`. Se l'eroe vince, assegna un punto onore, registra il bottino da donare e passa a `DONATION_PENDING`. Se l'eroe perde, passa a `RETRY_PENDING`. |
+| `donateLoot()` | Durante `DONATION_PENDING`, azzera il bottino da donare. Se rimangono incontri, passa a `BETWEEN_ENCOUNTERS`. Dopo l'ultima donazione, passa a `COMPLETED`. |
+| `startNextEncounter()` | Durante `BETWEEN_ENCOUNTERS`, incrementa l'indice dell'incontro e avvia il nuovo scontro. |
+| `getPhase()`, `getHonor()`, `getPendingCoins()` | Permettono di leggere la fase corrente, l'onore accumulato e le monete ancora da donare. La simulazione in console usa questi valori per mostrare il risultato. |
+
+### Esempio di avanzamento
+
+Quando Little John sconfigge la guardia semplice, la sessione registra
+un punto onore e il bottino del primo incontro. La vittoria porta
+la partita a `DONATION_PENDING`. Dopo la donazione, se rimane un
+avversario, la fase diventa `BETWEEN_ENCOUNTERS`. Una chiamata a
+`startNextEncounter()` avvia lo scontro successivo con lo stesso eroe.
+
+In questo primo commit, `RETRY_PENDING` rappresenta l'attesa dopo
+una sconfitta. Il ripristino dei punti vita e il riavvio dello stesso
+incontro saranno introdotti con l'azione «Riprova».
+
 ## Come `GameSession` conserva gli incontri
 
 `GameSession` usa `List<Encounter>` per rappresentare gli incontri
