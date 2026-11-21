@@ -1,12 +1,24 @@
-**# Robin Hood RPG Wiki**
+# Robin Hood RPG
 
-Robin Hood e Little John vanno in giro per la foresta. Ad un certo punto si imbattono in un villaggio dove i sudditi del re sono molto poveri a causa delle alte tasse. Quindi, decidono di dare una mano ai sudditi rubando il bottino del re e redistribuirlo, ma per farlo devono affrontare dei combattimenti sempre più faticosi contro i protettori del re.
+Questa è la documentazione del progetto Robin Hood RPG.
 
-## Indice
+Il progetto è stato sviluppato comoe elaborato finale per il corso di Metodologie di programmazione e Modellazione della conoscenza
+dell'anno accademico 2025/2026 del corso di Laurea in Informatica dell'Università di Camerino.
 
-- [Funzionalità](Funzionalita)
-- [Architettura](Architettura)
-- [Estendibilità](Estendibilita)
-- [Problemi e Soluzioni](https://github.com/alessandroip/progetto_rpg_mdp.wiki.git)
+Robin Hood RPG è un gioco di ruolo a turni sviluppato in Java con interfaccia grafica JavaFX e sistema di persistenza tramite file JSON. 
+Il giocatore sceglie un eroe tra Robin Hood e Little John e affronta cinque turni di combattimento di difficoltà crescente contro i nemici.
+Conquistando un turno alla volta, l'eroe vince un bottino che dona al villaggio e in cambio riceve manufatti utili alla progressione.
 
-Per le istruzioni di compilazione e avvio, consultare il [README del progetto](https://github.com/alessandroip/progetto_rpg_mdp#readme).
+Questa Wiki documenta le funzionalità realizzate, le responsabilità delle classi, le scelte di progettazione, la persistenza JSON e l'evoluzione del progetto.
+
+La documentazione è strutturata nelle seguenti sezioni:
+
+## Collegamenti
+
+- Funzionalità e regole
+- Architettura
+- Classi, modelli e responsabilità
+- Persistenza
+- Problemi e soluzioni
+- Estendibilità
+- Dichiarazioni d'uso di strumenti AI
