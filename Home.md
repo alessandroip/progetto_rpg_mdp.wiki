@@ -14,10 +14,9 @@ Questa Wiki documenta le funzionalità realizzate, le responsabilità delle clas
 ### Indice
 La documentazione è strutturata nelle seguenti sezioni:
 
-- Funzionalità e regole
 - Architettura
-- Classi, modelli e responsabilità
-- Persistenza
-- Problemi e soluzioni
-- Estendibilità
+- Classi e responsabilità
 - Dichiarazioni d'uso di strumenti AI
+- Estendibilità
+- Funzionalità
+- Persistenza
