@@ -291,4 +291,4 @@ Le immagini derivano dal pacchetto [robinHood\_ di Kevin's Mom's House](https://
 
 ## Versioni degli strumenti
 
-Il progetto configura JavaFX 25. Scene Builder ha generato alcuni FXML con namespace riferito a JavaFX 26; i controlli utilizzati sono comuni, ma l'avviso di versione non equivale a un aggiornamento delle dipendenze Gradle. In caso di nuove funzionalità grafiche va verificata la compatibilità con la versione configurata.
+Il progetto configura JavaFX 25. Scene Builder ha generato alcuni FXML con namespace riferito a JavaFX 26 poi adeguati alla versione 25; i controlli utilizzati sono comuni, ma l'avviso di versione non equivale a un aggiornamento delle dipendenze Gradle. In caso di nuove funzionalità grafiche va verificata la compatibilità con la versione configurata.
