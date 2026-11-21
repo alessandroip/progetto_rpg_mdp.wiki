@@ -11,6 +11,7 @@ Conquistando un turno alla volta, l'eroe vince un bottino che dona al villaggio 
 
 Questa Wiki documenta le funzionalità realizzate, le responsabilità delle classi, le scelte di progettazione, la persistenza JSON e l'evoluzione del progetto.
 
+### Indice
 La documentazione è strutturata nelle seguenti sezioni:
 
 - Funzionalità e regole
