@@ -44,4 +44,4 @@ Limite attuale: non tutte le dipendenze sono astratte. GameSession usa Encounter
 - Ripristino dello stesso incontro tramite checkpoint e ripristino dell'inventario iniziale.
 - Più slot e scrittura del salvataggio tramite sostituzione atomica.
 
-Queste possibilità non sono descritte come funzionalità già implementate. Il salto perforante, in particolare, non fa parte degli effetti correnti.
+Queste possibilità non sono descritte come funzionalità già implementate.
