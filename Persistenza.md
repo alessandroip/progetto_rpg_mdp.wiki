@@ -1,3 +1,41 @@
+# Persistenza
+
+Il sistema di persistenza permette al giocatore di interrompere la partita in un momento consentito e riprenderla successivamente. I dati vengono serializzati in formato **JSON** tramite la libreria **Jackson** e conservati nel file `save.json`.
+
+Il salvataggio è disponibile nella fase `BETWEEN_ENCOUNTERS`, dopo la donazione e la scelta della ricompensa, prima dell'incontro successivo. Non viene salvato un combattimento in corso.
+## Organizzazione della persistenza
+
+`GameSaveService` coordina i componenti rappresentati nello schema:
+
+```text
+GameSaveService
+│
+├──→ GameSaver                         prepara i dati della partita
+│      │
+│      └──→ SaveData                    contiene i dati del salvataggio
+│              │
+│              └──→ HeroSave            contiene i dati dell’eroe
+│                       │
+│                       └──→ ItemSave   descrive ogni oggetto dell’inventario
+│
+├──→ SaveDataValidator                 verifica la coerenza dei dati
+│
+├──→ SaveLoader                        ricostruisce la partita
+│
+└──→ SaveRepository                    definisce lettura e scrittura
+         │
+         └──→ SaveManager              implementa il contratto con Jackson
+                  │
+                  ▼
+              save.json
+```
+
+Lo schema rappresenta responsabilità e collegamenti, non una sequenza temporale. In particolare, `HeroSave` contiene una lista di `ItemSave`, mentre `SaveManager` implementa l’interfaccia `SaveRepository`.
+
+Durante il **salvataggio**, il servizio usa `GameSaver` per preparare i dati, li controlla con `SaveDataValidator` e li passa al repository per scriverli nel file.
+
+Durante il **caricamento**, il servizio recupera i dati tramite il repository, li valida e usa `SaveLoader` per ricostruire una nuova `GameSession`.
+
 ## Scopo e momento consentito
 
 La persistenza permette di riprendere una partita tra incontri. È consentita soltanto dopo la donazione e la scelta della ricompensa, prima dell'avvio del livello successivo. Il file è `save.json` nella cartella di lavoro e rappresenta un solo slot, sostituito a ogni salvataggio.
@@ -71,6 +109,6 @@ La scrittura attuale è diretta sul file: non usa più il file temporaneo della 
 
 ## Evoluzione
 
-L'implementazione iniziale con Gson è stata sostituita da Jackson. Durante lo sviluppo conversione del formato e accesso al disco erano distinti; sono stati poi riuniti in SaveManager per rendere più semplice il percorso di persistenza. La conversione bidirezionale di GameStateMapper è stata separata in GameSaver e SaveLoader. La versione corrente mantiene l'interfaccia SaveRepository e il validatore dedicato.
+Durante lo sviluppo conversione del formato e accesso al disco erano distinti; sono stati poi riuniti in SaveManager per rendere più semplice il percorso di persistenza. La conversione bidirezionale di GameStateMapper è stata separata in GameSaver e SaveLoader. La versione corrente mantiene l'interfaccia SaveRepository e il validatore dedicato.
 
 Nuovi manufatti richiedono l'aggiornamento di saver, loader e validatore, oltre all'offerta di ricompense. Un registro condiviso è un miglioramento futuro, non un componente presente.
