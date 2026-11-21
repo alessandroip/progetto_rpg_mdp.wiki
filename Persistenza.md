@@ -97,7 +97,7 @@ Abilità e difesa sono fisse per eroe e vengono ricreate dal costruttore. Il nuo
 
 Sono richiesti formato versione uno, eroe riconosciuto e vivo, PV non superiori al massimo, attacco almeno pari a quello iniziale, livello completato da uno al penultimo, onore uguale al livello, inventario presente e oggetti riconosciuti con potenza positiva.
 
-SaveManager, nella versione del codice analizzata, configura Jackson per rifiutare contenuti aggiuntivi dopo il documento, null per primitivi e conversione di decimali in interi. I controlli sintattici non sostituiscono quelli delle regole del gioco.
+SaveManager configura Jackson per rifiutare contenuti aggiuntivi dopo il documento, null per primitivi e conversione di decimali in interi. I controlli sintattici non sostituiscono quelli delle regole del gioco.
 
 Un inventario vuoto è valido; null non lo è. La validazione non ricostruisce l'intera storia delle azioni e non è un meccanismo contro la modifica manuale dei file.
 
