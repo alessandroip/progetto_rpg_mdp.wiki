@@ -1,4 +1,4 @@
-# SOLID ed estendibilità
+## SOLID ed estendibilità
 
 I principi SOLID sono stati usati come criteri di distribuzione delle responsabilità e delle dipendenze. Il progetto non pretende che qualsiasi estensione sia realizzabile senza modificare alcun file: i limiti attuali sono espliciti.
 
