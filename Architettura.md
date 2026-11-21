@@ -1,5 +1,3 @@
-# Architettura
-
 ## Organizzazione del codice
 
 | Parte | Responsabilità |
