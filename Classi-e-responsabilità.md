@@ -1,5 +1,3 @@
-# Classi e responsabilità
-
 Questa pagina descrive, package per package, il compito di ogni classe e interfaccia. I valori numerici di eroi e nemici sono in [Funzionalità](Funzionalità), le fasi della partita in [Architettura](Architettura) e il formato del salvataggio in [Persistenza](Persistenza). Parametri, risultati ed eccezioni di ogni metodo sono documentati nella Javadoc dei sorgenti.
 
 Tutti i package si trovano sotto `it.unicam.cs.mpgc.rpg130540`.
