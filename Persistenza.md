@@ -1,11 +1,10 @@
-# Persistenza
+Il giocatore può interrompere la partita e riprenderla in seguito. I dati vengono serializzati in **JSON** con la libreria **Jackson** e conservati nel file `save.json`, nella cartella di lavoro. Esiste un solo slot, sostituito a ogni salvataggio. Nel repository è incluso un `save.json` di esempio (Robin Hood con tre livelli completati) che si può caricare subito dal menu; un nuovo salvataggio lo sovrascrive.
 
-Il sistema di persistenza permette al giocatore di interrompere la partita in un momento consentito e riprenderla successivamente. I dati vengono serializzati in formato **JSON** tramite la libreria **Jackson** e conservati nel file `save.json`.
+Si può salvare soltanto nella fase `BETWEEN_ENCOUNTERS`, dopo la donazione e la scelta della ricompensa e prima dell'incontro successivo. Un combattimento in corso non viene salvato.
 
-Il salvataggio è disponibile nella fase `BETWEEN_ENCOUNTERS`, dopo la donazione e la scelta della ricompensa, prima dell'incontro successivo. Non viene salvato un combattimento in corso.
-## Organizzazione della persistenza
+## Componenti
 
-`GameSaveService` coordina i componenti rappresentati nello schema:
+`GameSaveService` riceve nel costruttore repository, validatore, saver e loader e li coordina nell'ordine corretto.
 
 ```text
 GameSaveService
@@ -30,19 +29,19 @@ GameSaveService
               save.json
 ```
 
-Lo schema rappresenta responsabilità e collegamenti, non una sequenza temporale. In particolare, `HeroSave` contiene una lista di `ItemSave`, mentre `SaveManager` implementa l’interfaccia `SaveRepository`.
+Lo schema mostra responsabilità e collegamenti, non una sequenza temporale. `HeroSave` contiene una lista di `ItemSave` e `SaveManager` implementa l'interfaccia `SaveRepository`. Il percorso delle operazioni nel tempo è descritto nelle sezioni Salvataggio e Caricamento.
 
-Durante il **salvataggio**, il servizio usa `GameSaver` per preparare i dati, li controlla con `SaveDataValidator` e li passa al repository per scriverli nel file.
+| Componente | Compito |
+|---|---|
+| `SaveData`, `HeroSave`, `ItemSave` | Contenitori dei dati serializzati in JSON. |
+| `GameSaver` | Trasforma la `GameSession` nei contenitori di dati. |
+| `SaveDataValidator` | Verifica le regole e la coerenza dei dati. |
+| `SaveLoader` | Ricrea gli oggetti del gioco dai contenitori validati. |
+| `SaveRepository` | Interfaccia con `save(SaveData)` e `load()`. |
+| `SaveManager` | Implementa il repository con Jackson e accesso al file. |
+| `GameSaveService` | Coordina le operazioni nel corretto ordine. |
 
-Durante il **caricamento**, il servizio recupera i dati tramite il repository, li valida e usa `SaveLoader` per ricostruire una nuova `GameSession`.
-
-## Scopo e momento consentito
-
-La persistenza permette di riprendere una partita tra incontri. È consentita soltanto dopo la donazione e la scelta della ricompensa, prima dell'avvio del livello successivo. Il file è `save.json` nella cartella di lavoro e rappresenta un solo slot, sostituito a ogni salvataggio.
-
-Il file è un documento di dati: non è una classe Java e non esegue operazioni. Nel repository viene mantenuto un salvataggio di esempio, che può cambiare quando vengono eseguite prove locali.
-
-## Struttura dei dati
+## Formato dei dati
 
 ```json
 {
@@ -60,55 +59,50 @@ Il file è un documento di dati: non è una classe Java e non esegue operazioni.
 }
 ```
 
-È un esempio di struttura, non una partita generata automaticamente all'avvio. La versione identifica il formato, non Java o Jackson. Il livello salvato è quello completato: dopo il caricamento si può avviare il successivo.
-
-| Contenitore | Informazioni |
+| Contenitore | Campi |
 |---|---|
-| ItemSave | `type`, `power` |
-| HeroSave | `heroType`, `lifePoints`, `attack`, `inventory` |
-| SaveData | `version`, `hero`, `honor`, `completedLevel` |
+| `SaveData` | `version`, `hero`, `honor`, `completedLevel` |
+| `HeroSave` | `heroType`, `lifePoints`, `attack`, `inventory` |
+| `ItemSave` | `type`, `power` |
 
-HeroSave e ItemSave hanno campi pubblici e costruttore implicito vuoto. SaveData ha costruttore vuoto, costruttore di preparazione e getter. Il formato usa le convenzioni di accesso di Jackson senza JsonCreator e JsonProperty. I contenitori sono modificabili e vengono validati prima dell'uso.
+`completedLevel` è il livello appena completato: dopo il caricamento si avvia il successivo. `power` è la quantità di cura o il bonus di attacco dell'oggetto. I tipi riconosciuti sono `HEALING_POTION`, `STRENGTH_POTION`, `BLOWPIPE` e `WILD_HEALING_PLANT`. I contenitori sono classi semplici, modificabili, che Jackson legge e scrive tramite campi pubblici (`HeroSave`, `ItemSave`) o getter (`SaveData`): per questo vengono sempre validati prima dell'uso.
 
-## Responsabilità delle classi
-
-| Componente | Compito |
-|---|---|
-| GameSaver | Trasforma GameSession nei contenitori di dati. |
-| SaveLoader | Ricrea gli oggetti del gioco dai contenitori validati. |
-| SaveDataValidator | Verifica le regole e la coerenza dei dati. |
-| SaveRepository | Definisce `save(SaveData)` e `load()`. |
-| SaveManager | Implementa il repository con Jackson e accesso al file. |
-| GameSaveService | Coordina le operazioni nel corretto ordine. |
+Abilità e difesa speciali non sono salvate, perché fisse per ogni eroe: vengono ricreate dal costruttore. I bonus di attacco già ottenuti sono inclusi nell'attacco salvato, e i manufatti consumati non sono più nell'inventario.
 
 ## Salvataggio
 
-GameController chiama il servizio. GameSaver controlla `canSave()`, prepara HeroSave, converte ogni oggetto in ItemSave e crea SaveData con progressione e onore. Il validatore controlla il risultato e il repository lo scrive.
-
-`toSavedItem()` riconosce HEALING_POTION, STRENGTH_POTION, BLOWPIPE e WILD_HEALING_PLANT. La potenza salva la cura o il bonus configurato dell'oggetto. I bonus già usati sono invece incorporati nell'attacco corrente dell'eroe, mentre il consumabile non è più nell'inventario.
+1. `GameController` chiama `GameSaveService.save()`.
+2. `GameSaver` verifica `canSave()` ed estrae statistiche, inventario, onore e livello completato.
+3. `SaveDataValidator` controlla i dati ottenuti.
+4. `SaveManager` li scrive su `save.json`.
 
 ## Caricamento
 
-SaveManager legge il file e Jackson ricostruisce i contenitori. Il servizio li valida e passa a SaveLoader, che crea Robin Hood o Little John, ripristina PV e attacco e ricrea i manufatti. Infine costruisce GameSession tra incontri con il livello e l'onore salvati.
+1. `SaveManager` legge il file e Jackson ricostruisce i contenitori.
+2. `SaveDataValidator` li controlla.
+3. `SaveLoader` crea Robin Hood o Little John, ripristina PV e attacco e ricrea i manufatti.
+4. Il loader costruisce una `GameSession` tra incontri con livello e onore salvati. Gli incontri già vinti non vengono rigiocati e le ricompense non vengono riassegnate. Il livello successivo parte con nuovi utilizzi di abilità e difesa.
 
-Abilità e difesa sono fisse per eroe e vengono ricreate dal costruttore. Il nuovo incontro avrà nuovi utilizzi speciali. Il caricamento non rigioca gli incontri precedenti né riassegna bottino o manufatti già ricevuti.
+## Controlli di validità
 
-## Controlli
+Prima di ricostruire la partita il validatore verifica che:
 
-Sono richiesti formato versione uno, eroe riconosciuto e vivo, PV non superiori al massimo, attacco almeno pari a quello iniziale, livello completato da uno al penultimo, onore uguale al livello, inventario presente e oggetti riconosciuti con potenza positiva.
+- la versione sia `1`;
+- l'eroe sia riconosciuto e vivo, con PV non superiori al massimo;
+- l'attacco non sia inferiore a quello iniziale dell'eroe;
+- il livello completato vada da uno al penultimo e l'onore sia uguale al livello;
+- l'inventario sia presente (può essere vuoto) e contenga solo oggetti riconosciuti, con potenza positiva.
 
-SaveManager configura Jackson per rifiutare contenuti aggiuntivi dopo il documento, null per primitivi e conversione di decimali in interi. I controlli sintattici non sostituiscono quelli delle regole del gioco.
+`SaveManager` configura inoltre Jackson per rifiutare contenuto dopo il documento JSON, valori `null` nei campi numerici e decimali al posto degli interi.
 
-Un inventario vuoto è valido; null non lo è. La validazione non ricostruisce l'intera storia delle azioni e non è un meccanismo contro la modifica manuale dei file.
+## Errori e limiti
 
-## Gestione degli errori e limiti
+Un errore di accesso o di formato viene propagato come `IOException`; il servizio converte in `IOException`, conservandone la causa, anche gli errori di coerenza e di ricostruzione. Al caricamento `SceneManager` mostra un `Alert` e non apre una partita non valida; al salvataggio `GameController` mostra un `Alert` se l'operazione non è consentita, i dati non sono validi o la scrittura fallisce.
 
-Gli errori di accesso o formato vengono propagati come IOException. Il servizio converte anche gli errori di coerenza o ricostruzione in IOException, conservandone la causa. La GUI mostra un Alert e non apre una partita non valida.
+Limiti attuali:
 
-La scrittura attuale è diretta sul file: non usa più il file temporaneo della prima implementazione. Non garantisce quindi una sostituzione atomica in caso di interruzione durante la scrittura. Non è previsto il caricamento di precedenti strutture JSON incompatibili.
-
-## Evoluzione
-
-Durante lo sviluppo conversione del formato e accesso al disco erano distinti; sono stati poi riuniti in SaveManager per rendere più semplice il percorso di persistenza. La conversione bidirezionale di GameStateMapper è stata separata in GameSaver e SaveLoader. La versione corrente mantiene l'interfaccia SaveRepository e il validatore dedicato.
-
-Nuovi manufatti richiedono l'aggiornamento di saver, loader e validatore, oltre all'offerta di ricompense. Un registro condiviso è un miglioramento futuro, non un componente presente.
+- **Un solo slot** e percorso relativo alla cartella di lavoro.
+- **Scrittura diretta** sul file, senza sostituzione atomica: un'interruzione durante la scrittura può danneggiare il salvataggio.
+- **Nessuna compatibilità** con strutture JSON diverse dalla versione 1.
+- **Validazione di coerenza**: non ricostruisce la storia delle azioni e non impedisce di modificare il file a mano con valori coerenti.
+- **Tipi salvabili elencati in tre punti** (`GameSaver`, `SaveLoader`, `SaveDataValidator`): un nuovo manufatto o eroe richiede di aggiornarli tutti (vedi [Estendibilità](Estendibilità)).
