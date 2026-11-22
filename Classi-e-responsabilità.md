@@ -1,3 +1,5 @@
+# Classi e responsabilità
+
 Questa pagina descrive, package per package, il compito di ogni classe e interfaccia. I valori numerici di eroi e nemici sono in [Funzionalità](Funzionalità), le fasi della partita in [Architettura](Architettura) e il formato del salvataggio in [Persistenza](Persistenza). Parametri, risultati ed eccezioni di ogni metodo sono documentati nella Javadoc dei sorgenti.
 
 Tutti i package si trovano sotto `it.unicam.cs.mpgc.rpg130540`.
@@ -47,10 +49,12 @@ Queste classi calcolano soltanto il valore: non sottraggono PV e non contano gli
 |---|---|
 | `Artifact` (interfaccia) | `getName()` e `use(Hero)`, che restituisce `true` solo se l'effetto è stato applicato. Un manufatto non si rimuove da solo e non decide la fase del combattimento. |
 | `InventoryManager` | Lista dei manufatti di un singolo eroe. `use(indice, eroe)` rimuove l'oggetto solo se l'uso riesce; `getItemNames()` e `copyItems()` restituiscono nuove liste (la seconda è una copia superficiale). |
-| `HealingPotion`, `WildHealingPlant` | Curano fino ai PV massimi; se l'eroe è sconfitto o a vita piena l'uso fallisce e l'oggetto resta nell'inventario. |
-| `StrengthPotion`, `Blowpipe` | Aumentano permanentemente l'attacco di un eroe vivo. |
+| `HealingArtifact` (astratta) | Cura fino ai PV massimi. Se l'eroe è sconfitto o a vita piena l'uso fallisce e l'oggetto resta nell'inventario. |
+| `HealingPotion`, `WildHealingPlant` | Sottoclassi di `HealingArtifact`: definiscono solo il nome mostrato al giocatore. |
+| `AttackBoostArtifact` (astratta) | Aumenta permanentemente l'attacco di un eroe vivo. |
+| `StrengthPotion`, `Blowpipe` | Sottoclassi di `AttackBoostArtifact`: definiscono solo il nome mostrato al giocatore. |
 
-Le due coppie di classi hanno lo stesso comportamento e differiscono per nome e potenza: è una duplicazione nota. Non esiste un catalogo dei manufatti: le opzioni sono dichiarate in `Rewards` e i tipi salvabili sono riconosciuti nella persistenza.
+La logica di cura e di potenziamento è condivisa nelle due classi astratte, quindi un nuovo oggetto dello stesso tipo richiede solo una sottoclasse con il nome. Non esiste un catalogo dei manufatti: le opzioni sono dichiarate in `Rewards` e i tipi salvabili sono riconosciuti nella persistenza.
 
 ## Persistenza (`persistence`)
 
