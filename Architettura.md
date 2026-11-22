@@ -1,5 +1,3 @@
-# Architettura
-
 Il progetto separa il modello e le regole del gioco dall'interfaccia grafica e dalla persistenza. Questa pagina descrive l'organizzazione dei package, il coordinamento della partita e le fasi che ne regolano lo svolgimento. Il dettaglio delle singole classi è in [Classi e responsabilità](Classi-e-responsabilità).
 
 ## Organizzazione del codice
