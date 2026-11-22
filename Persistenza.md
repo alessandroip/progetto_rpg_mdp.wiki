@@ -98,11 +98,3 @@ Prima di ricostruire la partita il validatore verifica che:
 ## Errori e limiti
 
 Un errore di accesso o di formato viene propagato come `IOException`; il servizio converte in `IOException`, conservandone la causa, anche gli errori di coerenza e di ricostruzione. Al caricamento `SceneManager` mostra un `Alert` e non apre una partita non valida; al salvataggio `GameController` mostra un `Alert` se l'operazione non è consentita, i dati non sono validi o la scrittura fallisce.
-
-Limiti attuali:
-
-- **Un solo slot** e percorso relativo alla cartella di lavoro.
-- **Scrittura diretta** sul file, senza sostituzione atomica: un'interruzione durante la scrittura può danneggiare il salvataggio.
-- **Nessuna compatibilità** con strutture JSON diverse dalla versione 1.
-- **Validazione di coerenza**: non ricostruisce la storia delle azioni e non impedisce di modificare il file a mano con valori coerenti.
-- **Tipi salvabili elencati in tre punti** (`GameSaver`, `SaveLoader`, `SaveDataValidator`): un nuovo manufatto o eroe richiede di aggiornarli tutti (vedi [Estendibilità](Estendibilità)).
