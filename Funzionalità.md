@@ -76,6 +76,7 @@ Il salvataggio precedente non viene cancellato.
 La vittoria finale apre una schermata con
 - Torna al menu
 - Esci
+
 Questo soltanto dopo l'ultima donazione.
 
 Durante la partita, Abbandona chiede conferma prima di tornare al menu. Annullare mantiene la sessione corrente. La conferma non salva automaticamente: il file già esistente resta invariato.
