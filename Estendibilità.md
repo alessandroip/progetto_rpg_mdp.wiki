@@ -37,6 +37,9 @@ Limite attuale: non tutte le dipendenze sono astratte. GameSession usa Encounter
 ## Estensioni possibili
 
 - Nuovi nemici e varianti coerenti con i livelli, aggiornando la factory o introducendo una registrazione dei livelli.
+- Un nuovo oggetto di cura o di potenziamento richiede una sottoclasse di `HealingArtifact` o `AttackBoostArtifact` con 
+il solo nome; vanno poi aggiunti all'offerta di `Rewards` e riconosciuti da saver, loader e validatore. Un oggetto 
+con un effetto diverso implementa direttamente `Artifact`.
 - Un catalogo condiviso dei manufatti e dei relativi convertitori per evitare elenchi ripetuti nella persistenza.
 - Identificativi degli eroi indipendenti dai nomi visualizzati.
 - Ricompense differenziate per livello e revisione del bilanciamento delle varianti meno potenti.
