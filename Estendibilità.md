@@ -1,50 +1,39 @@
-## SOLID ed estendibilità
+Il progetto è organizzato in modo da poter aggiungere nuovi contenuti e nuove interfacce senza riscrivere il nucleo del gioco. Non tutte le estensioni sono però gratuite: questa pagina indica come aggiungere ogni elemento e quali parti del codice vanno aggiornate, compresi i punti in cui il progetto è ancora poco flessibile.
 
-I principi SOLID sono stati usati come criteri di distribuzione delle responsabilità e delle dipendenze. Il progetto non pretende che qualsiasi estensione sia realizzabile senza modificare alcun file: i limiti attuali sono espliciti.
+## Come aggiungere nuovi elementi
 
-## S — Single Responsibility Principle
+| Estensione | Cosa creare | Cosa aggiornare |
+|---|---|---|
+| **Nuovo nemico** | Sottoclasse di `Enemy` che ridefinisce `prepareAttack()` e, se ha protezioni, `receiveHit()`. | `EncounterFactory`: il livello corrispondente e `LAST_LEVEL`. `Fight`, `GameSession` e GUI non cambiano. |
+| **Nuovo manufatto di cura o di potenziamento** | Sottoclasse di `HealingArtifact` o `AttackBoostArtifact` con il solo nome. | `Rewards` (offerta di ricompense) e, per il salvataggio, `GameSaver`, `SaveLoader` e `SaveDataValidator`. Nessuna modifica a GUI e inventario. |
+| **Manufatto con un effetto diverso** | Classe che implementa direttamente `Artifact`. | Come sopra. |
+| **Nuova abilità o difesa speciale** | Classe che implementa `Ability` o `Defense`. | La sottoclasse di `Hero` che la restituisce. `Fight` non cambia. |
+| **Nuovo formato o luogo di salvataggio** | Classe che implementa `SaveRepository` (altro file, più slot, database, servizio remoto). | Solo il punto in cui viene costruito `GameSaveService`, in `Main`. |
 
-Entity protegge lo stato di base del personaggio; Fight coordina un incontro; GameSession coordina la progressione; InventoryManager gestisce gli oggetti posseduti. Saver, loader, validatore e repository separano conversione, controllo e accesso ai dati. Gli FXML descrivono la presentazione e i controller gli eventi.
+## Più dispositivi
 
-Un metodo con più istruzioni non ha automaticamente più responsabilità. Anche un coordinatore può richiamare più componenti mantenendo il compito di governare un singolo flusso.
+Modello, regole di gioco e persistenza non dipendono da JavaFX. Un'altra interfaccia (web, mobile o console) può riutilizzarli sostituendo il package `ui`: crea una `GameSession` con un eroe, chiama le sue operazioni (`attack()`, `receiveAttack()`, `chooseReward()`, ecc.), legge lo stato dai getter e salva tramite `GameSaveService`. Se il dispositivo non ha accesso al file system locale, basta fornire un'altra implementazione di `SaveRepository`.
 
-Limite attuale: Rewards conserva onore e bottino e costruisce anche l'elenco concreto delle ricompense. Separare la configurazione dell'offerta diventerebbe utile con più regole di distribuzione.
+Due limiti: `GameSession` è una classe concreta e non un'interfaccia, e la creazione dei due eroi avviene nel controller di selezione, quindi un nuovo front-end deve istanziarli a sua volta.
 
-## O — Open/Closed Principle
+## Principi SOLID
 
-Fight usa Ability e Defense per ottenere il comportamento dell'eroe. InventoryManager usa Artifact per applicare gli effetti. Le difese dei nemici sono ridefinizioni di `receiveHit()`: il combattimento non contiene un ramo specifico per ogni classe nemica.
+I principi SOLID sono stati usati come criteri per distribuire responsabilità e dipendenze. La tabella riporta come sono applicati e dove il progetto ha limiti noti.
 
-Limiti attuali: EncounterFactory elenca cinque livelli; Rewards elenca quattro manufatti; GameSaver, SaveLoader e SaveDataValidator riconoscono esplicitamente i tipi. Aggiungere un manufatto non richiede modifiche alla GUI o al consumo dell'inventario, ma richiede aggiornare creazione e persistenza.
+| Principio | Come è applicato |
+|---|---|
+| **S** (responsabilità singola) | `Entity` protegge lo stato del personaggio, `Fight` coordina un incontro, `GameSession` la progressione, `InventoryManager` gli oggetti. Saver, loader, validatore e repository separano conversione, controllo e accesso ai dati. FXML descrivono la presentazione, i controller gli eventi. |
+| **O** (aperto/chiuso) | `Fight` usa `Ability` e `Defense`, `InventoryManager` usa `Artifact`. Le protezioni dei nemici sono ridefinizioni di `receiveHit()`: il combattimento non ha rami per ogni nemico. I manufatti simili condividono la logica in `HealingArtifact` e `AttackBoostArtifact`. |
+| **L** (sostituzione di Liskov) | `RobinHood` e `LittleJohn` si usano come `Hero`, i nemici concreti come `Enemy`, con gli stessi contratti (danno ricevuto, colpo annunciato) e regole diverse. La Javadoc specifica valori ammessi ed effetti. |
+| **I** (segregazione delle interfacce) | `Ability`, `Defense`, `Artifact` e `SaveRepository` sono interfacce piccole: una difesa non deve calcolare attacchi, un manufatto non conosce file o navigazione. |
+| **D** (inversione delle dipendenze) | `GameSaveService` dipende da `SaveRepository` e non da Jackson. `Fight` e l'inventario dipendono da interfacce. Le dipendenze arrivano dai costruttori o dalla configurazione dei controller. |
 
-## L — Liskov Substitution Principle
+## Possibili sviluppi futuri
 
-RobinHood e LittleJohn possono essere passati come Hero ai medesimi combattimenti e sessioni. I nemici concreti vengono usati come Enemy e mantengono le operazioni di ricezione del danno e preparazione dei colpi, variandone le regole.
+Quelli che seguono non sono funzionalità implementate ma idee che si potrebbero prendere in considerazione per un'estendibilità futura:
 
-La sostituibilità richiede contratti coerenti, non soltanto l'uso di extends. I JavaDoc specificano valori ammessi, effetti e condizioni di utilizzo. Le capacità offensive ricevono l'attacco positivo dell'eroe; le difese rifiutano danni negativi; l'inventario interpreta true come effetto applicato e conseguente consumo.
-
-## I — Interface Segregation Principle
-
-Ability, Defense, Artifact e SaveRepository sono interfacce piccole. Le difese non devono implementare il calcolo offensivo e i manufatti non devono implementare metodi di file o navigazione.
-
-Il contratto Ability riguarda gli effetti offensivi attuali. Non è già un sistema universale per cure, effetti di durata arbitraria e cambi di equipaggiamento. Questi casi richiederebbero progettazione ulteriore.
-
-## D — Dependency Inversion Principle
-
-GameSaveService dipende da SaveRepository anziché direttamente da ObjectMapper. Fight usa interfacce per i comportamenti dell'eroe e il consumo dell'inventario usa Artifact. Le dipendenze principali sono ricevute dai costruttori o dalla configurazione dei controller.
-
-Limite attuale: non tutte le dipendenze sono astratte. GameSession usa EncounterFactory concreta e il servizio usa saver, loader e validatore concreti. Non sono state create interfacce prive di una necessità concreta solo per aumentare l'astrazione.
-
-## Estensioni possibili
-
-- Nuovi nemici e varianti coerenti con i livelli, aggiornando la factory o introducendo una registrazione dei livelli.
-- Un nuovo oggetto di cura o di potenziamento richiede una sottoclasse di `HealingArtifact` o `AttackBoostArtifact` con 
-il solo nome; vanno poi aggiunti all'offerta di `Rewards` e riconosciuti da saver, loader e validatore. Un oggetto 
-con un effetto diverso implementa direttamente `Artifact`.
-- Un catalogo condiviso dei manufatti e dei relativi convertitori per evitare elenchi ripetuti nella persistenza.
-- Identificativi degli eroi indipendenti dai nomi visualizzati.
-- Ricompense differenziate per livello e revisione del bilanciamento delle varianti meno potenti.
-- Nuove abilità con durata, attacchi diversi o effetti combinati, ridefinendo il contratto dove necessario.
-- Ripristino dello stesso incontro tramite checkpoint e ripristino dell'inventario iniziale.
-- Più slot e scrittura del salvataggio tramite sostituzione atomica.
-
-Queste possibilità non sono descritte come funzionalità già implementate.
+- Una registrazione dei livelli e dei manufatti (ad esempio una mappa) per eliminare gli elenchi ripetuti in factory e persistenza.
+- Ricompense differenziate per livello e revisione del bilanciamento.
+- Abilità con durata, attacchi diversi o effetti combinati, ridefinendo il contratto di `Ability`.
+- Ripristino dello stesso incontro tramite checkpoint, con ripristino dell'inventario iniziale.
+- Più slot di salvataggio e scrittura con sostituzione atomica del file.
