@@ -2,7 +2,7 @@
 
 Questa è la documentazione del progetto Robin Hood RPG.
 
-Il progetto è stato sviluppato come elaborato finale per il corso di Metodologie di programmazione e Modellazione della conoscenza
+Il progetto è stato sviluppato come elaborato finale per il corso di Metodologie di programmazione e Modellazione e Gestione della conoscenza
 dell'anno accademico 2025/2026 del corso di Laurea in Informatica dell'Università di Camerino.
 
 Robin Hood RPG è un gioco di ruolo a turni sviluppato in Java con interfaccia grafica JavaFX e sistema di persistenza tramite file JSON. 
