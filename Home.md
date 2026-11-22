@@ -16,7 +16,7 @@ La documentazione è strutturata nelle seguenti sezioni:
 
 - Architettura
 - Classi e responsabilità
-- Dichiarazioni d'uso di strumenti AI
+- Dichiarazioni dettagliate sull'utilizzo di strumenti AI
 - Estendibilità
 - Funzionalità
 - Persistenza
