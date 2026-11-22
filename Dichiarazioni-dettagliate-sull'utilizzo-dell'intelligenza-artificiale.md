@@ -35,4 +35,4 @@ ChatGPT e Claude non hanno compilato né eseguito il progetto: le loro proposte 
 
 ## Responsabilità sul progetto
 
-L'AI è stata uno strumento di supporto all'interno di un percorso di sviluppo guidato e progettato da me, non un soggetto autonomo incaricato di realizzare e consegnare l'applicazione. Le decisioni finali di progettazione e implementazione, l'integrazione delle modifiche, la gestione del repository e la responsabilità del codice e della documentazione pubblicati restano mie.
+L'AI è stata uno strumento di supporto all'interno di un percorso di sviluppo guidato e progettato da me, non un sostituto. Le decisioni finali di progettazione e implementazione, l'integrazione delle modifiche, la gestione del repository e la responsabilità del codice e della documentazione pubblicati restano mie.
